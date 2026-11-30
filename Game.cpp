@@ -92,6 +92,7 @@ Game::Game(Level level_) : level(level_) {
 
 	switch (level)
 	{
+	case Game::Level::Count: break;
 	case Game::Level::Menu:
 		add_prop(SpriteId::Cart, glm::vec2(-1.05f, 0.0f), 1.3f, 1.5f, glm::vec2(0.0f));
 		for (float y : {0.48f, -0.48f}) {
@@ -162,6 +163,7 @@ Player *Game::spawn_player() {
 	{	// spawn position
 		switch (level)
 		{
+		case Game::Level::Count: break;
 		case Game::Level::Menu:
 			player.position = glm::vec2(-1.25f, 0.0f);
 			break;
@@ -199,6 +201,7 @@ bool Game::in_boarding_area(glm::vec2 const &position) {
 void Game::start_round() {
 	switch (level)
 	{
+	case Game::Level::Count: break;
 	case Game::Level::Solo:
 	case Game::Level::Menu:
 	case Game::Level::Arena:
@@ -250,6 +253,7 @@ void Game::update(float elapsed) {
 	
 	switch (level)
 	{
+	case Game::Level::Count: break;
 	case Game::Level::Solo:
 	case Game::Level::Menu:
 	case Game::Level::Arena:

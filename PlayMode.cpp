@@ -306,7 +306,6 @@ void PlayMode::update(float elapsed) {
 		{
 			Player const &local = game.players.front();
 			if (first_state) { game.camera.position = local.position; game.camera.rotation = local.rotation; }
-			glm::vec2 dir = glm::vec2(local.position - game.camera.position);	// camera to local player dir
 			// float magnitude = std::sqrt(dir.x * dir.x + dir.y * dir.y);
 			// dir = glm::vec2(dir.x / magnitude, dir.y / magnitude);
 
@@ -344,6 +343,7 @@ void PlayMode::update(float elapsed) {
 void PlayMode::draw(glm::uvec2 const &drawable_size) {
 	switch (game.level)
 	{
+	case Game::Level::Count: break;
 	case Game::Level::Solo:
 	case Game::Level::Menu:
 	case Game::Level::Arena:
