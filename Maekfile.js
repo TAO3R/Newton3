@@ -127,14 +127,14 @@ if (maek.OS === "windows") {
 // from: file to copy from
 // to: file to copy to
 let copies = [
-	maek.COPY(`${NEST_LIBS}/SDL3/dist/README-SDL.txt`, `dist/README-SDL.txt`),
-	maek.COPY(`${NEST_LIBS}/libpng/dist/README-libpng.txt`, `dist/README-libpng.txt`),
-	maek.COPY(`${NEST_LIBS}/glm/dist/README-glm.txt`, `dist/README-glm.txt`),
-	maek.COPY(`${NEST_LIBS}/libopus/dist/README-libopus.txt`, `dist/README-libopus.txt`),
-	maek.COPY(`${NEST_LIBS}/opusfile/dist/README-opusfile.txt`, `dist/README-opusfile.txt`),
-	maek.COPY(`${NEST_LIBS}/libogg/dist/README-libogg.txt`, `dist/README-libogg.txt`),
-	maek.COPY(`${NEST_LIBS}/harfbuzz/dist/README-harfbuzz.txt`, `dist/README-harfbuzz.txt`),
-	maek.COPY(`${NEST_LIBS}/freetype/dist/README-freetype.txt`, `dist/README-freetype.txt`)
+	maek.COPY(`${NEST_LIBS}/SDL3/dist/README-SDL.txt`, `dist/Licenses/README-SDL.txt`),
+	maek.COPY(`${NEST_LIBS}/libpng/dist/README-libpng.txt`, `dist/Licenses/README-libpng.txt`),
+	maek.COPY(`${NEST_LIBS}/glm/dist/README-glm.txt`, `dist/Licenses/README-glm.txt`),
+	maek.COPY(`${NEST_LIBS}/libopus/dist/README-libopus.txt`, `dist/Licenses/README-libopus.txt`),
+	maek.COPY(`${NEST_LIBS}/opusfile/dist/README-opusfile.txt`, `dist/Licenses/README-opusfile.txt`),
+	maek.COPY(`${NEST_LIBS}/libogg/dist/README-libogg.txt`, `dist/Licenses/README-libogg.txt`),
+	maek.COPY(`${NEST_LIBS}/harfbuzz/dist/README-harfbuzz.txt`, `dist/Licenses/README-harfbuzz.txt`),
+	maek.COPY(`${NEST_LIBS}/freetype/dist/README-freetype.txt`, `dist/Licenses/README-freetype.txt`)
 ];
 if (maek.OS === 'windows') {
 	copies.push( maek.COPY(`${NEST_LIBS}/SDL3/dist/SDL3.dll`, `dist/SDL3.dll`) );
@@ -204,21 +204,13 @@ const show_scene_names = [
 // objFiles: array of objects to link
 // exeFileBase: name of executable file to produce
 //returns exeFile: exeFileBase + a platform-dependant suffix (e.g., '.exe' on windows)
-const client_exe = maek.LINK([...client_names, ...common_names], 'dist/client');
+const client_exe = maek.LINK([...client_names, ...common_names], 'dist/Newton3');
 const server_exe = maek.LINK([...server_names, ...common_names], 'dist/server');
 const show_meshes_exe = maek.LINK([...show_meshes_names, ...common_names], 'scenes/show-meshes');
 const show_scene_exe = maek.LINK([...show_scene_names, ...common_names], 'scenes/show-scene');
 
 //set the default target to the game (and copy the readme files):
 maek.TARGETS = [client_exe, server_exe, show_meshes_exe, show_scene_exe, ...copies];
-
-//Windows classroom launcher; standalone server/client targets remain available.
-if (maek.OS === 'windows') {
-	const launcher = maek.CPP('Launcher.cpp');
-	maek.TARGETS.push(maek.LINK([launcher], 'dist/Newton3', {
-		LINK: [...maek.options.LINK.filter(flag => !flag.startsWith('/SUBSYSTEM:')), '/SUBSYSTEM:WINDOWS', '/ENTRY:mainCRTStartup']
-	}));
-}
 
 //Note that tasks that produce ':abstract targets' are never cached.
 // This is similar to how .PHONY targets behave in make.

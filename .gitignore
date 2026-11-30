@@ -1,13 +1,13 @@
 objs/
 maek-cache.json
-dist/README-SDL.txt
-dist/README-glm.txt
-dist/README-libpng.txt
-dist/README-libogg.txt
-dist/README-libopus.txt
-dist/README-opusfile.txt
-dist/README-freetype.txt
-dist/README-harfbuzz.txt
+dist/Licenses/README-SDL.txt
+dist/Licenses/README-glm.txt
+dist/Licenses/README-libpng.txt
+dist/Licenses/README-libogg.txt
+dist/Licenses/README-libopus.txt
+dist/Licenses/README-opusfile.txt
+dist/Licenses/README-freetype.txt
+dist/Licenses/README-harfbuzz.txt
 dist/SDL3.dll
 dist/game
 dist/game.exe
@@ -30,3 +30,5 @@ scenes/SDL3.dll
 dist/Newton3.exe
 dist/Newton3.pdb
 dist/Newton3.ilk
+
+dist/Newton3
