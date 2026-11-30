@@ -15,7 +15,7 @@ SpriteLoader::~SpriteLoader() {
 
 Sprite SpriteLoader::load_sprite(std::string name) {
 	Sprite s;
-	load_png(data_path(name), &(s.size), &(s.data), s.origin);
+	load_png(data_path("Asset/Art/" + name), &(s.size), &(s.data), s.origin);
 
 	return s;
 }

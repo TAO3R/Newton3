@@ -102,7 +102,7 @@ void MenuMode::start_host() {
 	std::string command = "\"" + executable + "\" 11451";
 	BOOL created = CreateProcessA(executable.c_str(), command.data(), nullptr, nullptr, FALSE,
 		CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr, data_path("").c_str(), &startup, &process);
-	if (!created) { cancel_connection(); panel_message = "Could not start server.exe. Keep it beside client.exe."; return; }
+	if (!created) { cancel_connection(); panel_message = "Could not start server.exe. Keep it beside Newton3.exe."; return; }
 	if (!AssignProcessToJobObject(job, process.hProcess)) {
 		TerminateProcess(process.hProcess, 1);
 		CloseHandle(process.hThread); CloseHandle(process.hProcess);

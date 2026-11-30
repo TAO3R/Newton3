@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
 
 	//------------ command line arguments ------------
 	if (argc != 3) {
-		std::cout << "Usage:\n\t./client <host> <port>" << std::endl;
+		std::cout << "Usage:\n\t./Newton3" << std::endl;
 		// eturn 1;
 	}
 	else

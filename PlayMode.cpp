@@ -18,7 +18,7 @@
 #include <cstdio>
 #include <vector>
 
-PlayMode::PlayMode(Game::Level level) : game(level), text_renderer(data_path("Silkscreen-Regular.ttf")) {
+PlayMode::PlayMode(Game::Level level) : game(level), text_renderer(data_path("Asset/Fonts/Silkscreen-Regular.ttf")) {
 	
 	{ 	//upload sprite textures (order must match SpriteId):
 		for (auto name : {"default.png", "hands.png", "cart.png", "pc.png", "probe.png", "turbine.png", "cryosleep_chamber.png", "wall_fill.png"}) {

@@ -12,34 +12,27 @@ Screen Shot:
 
 How To Play:
 
-Windows quick start: build with node Maekfile.js from the x64 Native Tools Command Prompt, then double-click dist/Newton3.exe.
+Windows quick start: build with node Maekfile.js from the x64 Native Tools Command Prompt, then run dist/Newton3.exe.
+On macOS/Linux, the game executable is dist/Newton3; server is dist/server.
 
-- Host: choose HOST GAME, share the displayed IP (COPY IP), then choose ENTER GAME.
-- Join: choose JOIN GAME, type or paste the host IP, then press Enter or JOIN.
-- Both computers should use the same Wi-Fi/hotspot and the same game build. The port is fixed at 11451.
-- The host server runs in the background. Leave the launcher running while playing; closing it ends its room.
-- Keep Newton3.exe, server.exe, client.exe, SDL3.dll and all assets together in dist.
+- Extract the full folder before playing. Keep Newton3.exe, server.exe, SDL3.dll, Asset/ and Licenses/ together.
+- The game opens into a playable menu. Move near a mode pod and stop to select it.
+- Single Player: reach the escape pod before the timer expires.
+- Multiplayer: the first player to board wins; there is no time limit.
+- A / D: rotate counter-clockwise / clockwise.
+- Hold S: grab. Release S: throw or push off.
+- Space: use a jet burst. Jets recharge over time.
+- R: restart (multiplayer requires two connected players).
+- Esc: open the return-to-menu dialog during a match.
+- Stop in the boarding area, or grab the escape pod and stay still, for three seconds to board.
 
-The launcher is Windows-only. The existing command-line client/server workflow remains available.
-
-Connect two clients to the same server. The 90-second round starts when both players join.
-Players spawn at the upper-right and lower-right. Race to the only escape pod on the left.
-
-- Mouse: aim.
-- Space: use one jet burst (three per round).
-- Hold E: grab a nearby object or anchor; release E to let go.
-- Q: throw or push off toward the cursor, recoiling in the opposite direction.
-- Hold F: board inside the marked area while moving slowly. Boarding takes three uninterrupted seconds.
-- R: restart the round at any time (requires two connected players).
-- Tab: toggle sprite bounds for debugging.
-
-The first player to board wins. Leaving the area, moving too fast, or releasing F resets progress.
-If time runs out, both players lose. A simultaneous finish is a draw.
-A disconnect ends the round; a replacement connection starts a fresh round.
-
-Windows local test: run dist/server.exe 11451, then run dist/client.exe localhost 11451 in two terminals.
-For LAN play, replace localhost with the server computer's current IPv4 address.
-Server and clients must be rebuilt from the same version because the message format has changed.
+Windows multiplayer:
+- Host: HOST GAME > START SERVER > COPY IP > ENTER GAME.
+- Guest: JOIN GAME > type or paste the host IP > CONNECT.
+- Both computers need the same build and a network that permits direct communication. TCP port: 11451.
+- Keep the host game open. Returning to the menu or closing it ends the room.
+- Campus Wi-Fi may restrict connections; a personal hotspot can be used instead.
+- The old separate Launcher.cpp program is no longer built or needed.
 
 Sources: (TODO: list a source URL for any assets you did not create yourself. Make sure you have a license for the asset.)
 
