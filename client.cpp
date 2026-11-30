@@ -213,6 +213,7 @@ int main(int argc, char **argv) {
 
 
 	//------------  teardown ------------
+	Mode::set_current(nullptr);
 	Sound::shutdown();
 
 	SDL_GL_DestroyContext(context);

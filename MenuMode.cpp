@@ -7,6 +7,12 @@
 #include <iphlpapi.h>
 #pragma comment(lib, "Iphlpapi.lib")
 #undef APIENTRY
+#elif defined(__APPLE__)
+#include <ifaddrs.h>
+#include <sys/socket.h>
+#include <net/if.h>
+#include <arpa/inet.h>
+#include <unistd.h>
 #endif
 
 #include <array>
@@ -53,6 +59,26 @@ std::string local_addresses() {
 			if (!ips.empty()) ips += ", ";
 			ips += value;
 		}
+	}
+	return ips.empty() ? "127.0.0.1 (local only)" : ips;
+}
+}
+#elif defined(__APPLE__)
+namespace {
+std::string local_addresses() {
+	ifaddrs *adapters = nullptr;
+	std::string ips;
+	if (getifaddrs(&adapters) == 0) {
+		for (auto adapter = adapters; adapter; adapter = adapter->ifa_next) {
+			if (!adapter->ifa_addr || adapter->ifa_addr->sa_family != AF_INET || !(adapter->ifa_flags & IFF_UP)) continue;
+			if (std::string(adapter->ifa_name).find("en") != 0) continue; // Physical Ethernet/Wi-Fi; skip VPN and loopback.
+			auto address = reinterpret_cast<sockaddr_in *>(adapter->ifa_addr);
+			char ip[INET_ADDRSTRLEN];
+			if (!inet_ntop(AF_INET, &address->sin_addr, ip, sizeof(ip)) || std::string(ip).starts_with("169.254.")) continue;
+			if (!ips.empty()) ips += ", ";
+			ips += ip;
+		}
+		freeifaddrs(adapters);
 	}
 	return ips.empty() ? "127.0.0.1 (local only)" : ips;
 }
@@ -111,18 +137,31 @@ void MenuMode::start_host() {
 	server_process = own_handle(process.hProcess);
 	ResumeThread(process.hThread);
 	CloseHandle(process.hThread);
+#elif defined(__APPLE__)
+	std::string executable = data_path("server");
+	char const *args[] = {executable.c_str(), "11451", nullptr};
+	SDL_Process *process = SDL_CreateProcess(args, false);
+	if (!process) { panel_message = std::string("Could not start server: ") + SDL_GetError(); return; }
+	server_lifetime = std::shared_ptr<void>(process, [](void *value) {
+		auto child = static_cast<SDL_Process *>(value);
+		if (!SDL_WaitProcess(child, false, nullptr)) { SDL_KillProcess(child, true); SDL_WaitProcess(child, true, nullptr); }
+		SDL_DestroyProcess(child);
+	});
+#else
+	panel_message = "Hosting is currently supported on Windows and macOS.";
+	return;
+#endif
+#if defined(_WIN32) || defined(__APPLE__)
 	room_address = "HOST IP: " + local_addresses();
 	screen = Screen::Starting;
 	network_time = 0.0f;
 	start_attempts = 0;
-#else
-	panel_message = "Hosting is currently supported on Windows.";
 #endif
 }
 
 void MenuMode::connect_room(std::string const &ip) {
 	panel_message.clear();
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
 	in_addr address = {};
 	if (inet_pton(AF_INET, ip.c_str(), &address) != 1) {
 		panel_message = "Enter an IPv4 address, for example 192.168.1.23."; return;
@@ -147,6 +186,12 @@ void MenuMode::connect_room(std::string const &ip) {
 void MenuMode::update_connection(float elapsed) {
 #ifdef _WIN32
 	if (WaitForSingleObject(server_process.get(), 0) != WAIT_TIMEOUT) {
+		cancel_connection(); screen = Screen::Host;
+		panel_message = "Server stopped. Check port 11451 and try again.";
+		return;
+	}
+#elif defined(__APPLE__)
+	if (SDL_WaitProcess(static_cast<SDL_Process *>(server_lifetime.get()), false, nullptr)) {
 		cancel_connection(); screen = Screen::Host;
 		panel_message = "Server stopped. Check port 11451 and try again.";
 		return;
@@ -191,7 +236,7 @@ bool MenuMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 		} else if (screen == Screen::Join && evt.key.key == SDLK_BACKSPACE) {
 			join_ip.clear();
 			replace_ip = false; panel_message.clear();
-		} else if (screen == Screen::Join && evt.key.key == SDLK_V && (evt.key.mod & SDL_KMOD_CTRL)) {
+		} else if (screen == Screen::Join && evt.key.key == SDLK_V && (evt.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI))) {
 			char *clipboard = SDL_GetClipboardText();
 			std::string value = clipboard ? clipboard : "";
 			SDL_free(clipboard);
@@ -267,6 +312,11 @@ void MenuMode::update(float elapsed)
 void MenuMode::draw(glm::uvec2 const &drawable_size)
 {
 	PlayMode::draw(drawable_size);
+#ifdef __APPLE__
+	char const *paste_key = "CMD+V";
+#else
+	char const *paste_key = "CTRL+V";
+#endif
 	if (drawable_size.x == 0 || drawable_size.y == 0) return;
 	glm::mat4 world_to_clip = glm::inverse(world_from_clip);
 	float ui_scale = std::min(float(drawable_size.x) / 1280.0f, float(drawable_size.y) / 720.0f);
@@ -376,7 +426,7 @@ void MenuMode::draw(glm::uvec2 const &drawable_size)
 			options = {"CONNECT", "BACK", ""}; count = 2;
 			draw_label("IP: " + join_ip + "_", glm::vec2(center.x, top_left.y + 76.0f * ui_scale),
 				16.0f, cyan, size.x - UIPanelPadding * ui_scale);
-			draw_label("BACKSPACE - CLEAR    TYPE IP OR CTRL+V TO PASTE", glm::vec2(center.x, top_left.y + 96.0f * ui_scale),
+			draw_label("BACKSPACE - CLEAR    TYPE IP OR " + std::string(paste_key) + " TO PASTE", glm::vec2(center.x, top_left.y + 96.0f * ui_scale),
 				10.0f, glm::vec3(0.75f), size.x - UIPanelPadding * ui_scale);
 		}
 		if (connecting) {
@@ -392,7 +442,7 @@ void MenuMode::draw(glm::uvec2 const &drawable_size)
 				UIPanelOptionHeight, i == selected ? glm::vec3(1.0f, 0.93f, 0.7f) : cyan, size.x - UIPanelPadding * ui_scale);
 		}
 		draw_label(panel_message, glm::vec2(center.x, top_left.y + UIPanelMessageTop * ui_scale), 12.0f, glm::vec3(0.9f, 0.75f, 0.55f), size.x - UIPanelPadding * ui_scale);
-		draw_label(connecting ? "ESC - CANCEL" : screen == Screen::Join ? "TYPE IP / CTRL+V    ENTER - CONNECT    ESC - BACK" : "UP / DOWN - SELECT    ENTER - CONFIRM    ESC - BACK", glm::vec2(center.x, top_left.y + UIPanelHelpTop * ui_scale),
+		draw_label(connecting ? "ESC - CANCEL" : screen == Screen::Join ? "TYPE IP / " + std::string(paste_key) + "    ENTER - CONNECT    ESC - BACK" : "UP / DOWN - SELECT    ENTER - CONFIRM    ESC - BACK", glm::vec2(center.x, top_left.y + UIPanelHelpTop * ui_scale),
 			10.0f, glm::vec3(0.75f), size.x - UIPanelPadding * ui_scale);
 	}
 
