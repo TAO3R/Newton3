@@ -152,7 +152,7 @@ struct Game {
 
 	//constants:
 	//the update rate on the server:
-	inline static constexpr float Tick = 1.0f / 60.0f;
+	inline static constexpr float Tick = 1.0f / 30.0f;
 
 	//Menu bounds stay small; solo and multiplayer share the larger arena.
 	inline static constexpr glm::vec2 MenuMin = glm::vec2(-1.6f, -1.0f);
@@ -170,11 +170,11 @@ struct Game {
 	inline static constexpr float PlayerRadius = 0.09f;
 	inline static constexpr float JetImpulse = 0.4f; //per jet; an empty-handed player gains 0.6 units/s
 	inline static constexpr uint8_t JetCount = 3;    //max jets per player
-	inline static constexpr float JetRechargeTime = 15.0f; //seconds to recharge one jet while below JetCount
+	inline static constexpr float JetRechargeTime = 45.0f; //seconds to recharge one jet while below JetCount
 	inline static constexpr float GrabRange = 0.05f; //gap between colliders that still counts as in reach
 	inline static constexpr float ThrowImpulse = 0.3f; //held object gets +J forward, the thrower -J
 	inline static constexpr float GripImpulse = 1.2f;  //a hit harder than this knocks a player off what it anchors to
-	inline static constexpr float PlayerRotSpeed = 0.5f;	// how fast player can rotate (radians / second)
+	inline static constexpr float PlayerRotSpeed = 1.0f;	// how fast player can rotate (radians / second)
 	inline static constexpr float PlayerSpriteFacing = 0.5f * float(M_PI);	// direction the player sprite faces at rotation 0
 
 	//grab range bookkeeping, called by update when an object comes into / leaves a player's reach:
