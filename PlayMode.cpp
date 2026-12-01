@@ -337,6 +337,16 @@ void PlayMode::update(float elapsed) {
 		}
 		last_match_state = game.match_state;
 	}
+
+	{	// play jet sound
+		if (!game.players.empty())
+		{
+			if (game.players.front().jet_used)
+			{
+				Sound::play(*jet_sample, 0.4f, 0.0f);
+			}
+		}
+	}
 	
 }	// end of update
 

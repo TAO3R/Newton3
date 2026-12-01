@@ -303,9 +303,11 @@ void Game::update(float elapsed) {
 
 			//jet: one push forward per press, while jets last:
 			glm::vec2 forward = player.forward();
+			player.jet_used = false;
 			for (uint8_t i = 0; i < player.controls.jet.downs && player.jets_left > 0; ++i) {
 				if (!PhysicsEngine::apply_impulse(body, forward * JetImpulse)) break; //anchored: can't move
 				player.jets_left -= 1;
+				player.jet_used = true;
 			}
 
 			//recharge one jet at a time until full:
@@ -435,6 +437,7 @@ void Game::send_state_message(Connection *connection_, Player *connection_player
 		connection.send(player.pp.velocity);
 		connection.send(player.sprite);
 		connection.send(player.jets_left);
+		connection.send(player.jet_used);
 		connection.send(uint8_t(player.can_grab ? 1 : 0));
 		connection.send(player.pp.hits);
 	};
@@ -519,6 +522,7 @@ bool Game::recv_state_message(Connection *connection_) {
 		read(&player.pp.velocity);
 		read(&player.sprite);
 		read(&player.jets_left);
+		read(&player.jet_used);
 		uint8_t can_grab;
 		read(&can_grab);
 		player.can_grab = (can_grab != 0);
