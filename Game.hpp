@@ -72,6 +72,7 @@ struct Player {
 	bool holding = false;
 	bool anchored = false;
 	uint8_t jets_left = 0; //set on spawn
+	bool jet_used = false;
 	float jet_recharge = 0.0f; //server only: seconds charged toward the next jet
 	float held_rotation = 0.0f; //server only: held object's rotation relative to the player's, fixed at the grab
 	bool can_grab = false; //something is in grab range right now (drives the grab prompt)
