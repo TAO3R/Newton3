@@ -79,6 +79,7 @@ int main(int argc, char **argv) {
 		1280, 720, //TODO: modify window size if you'd like
 		SDL_WINDOW_OPENGL
 		| SDL_WINDOW_HIGH_PIXEL_DENSITY //uncomment for full resolution on high-DPI screens
+		| SDL_WINDOW_RESIZABLE
 	);
 
 	//prevent exceedingly tiny windows when resizing:
@@ -88,6 +89,9 @@ int main(int argc, char **argv) {
 		std::cerr << "Error creating SDL window: " << SDL_GetError() << std::endl;
 		return 1;
 	}
+
+	// Keep the window content at a 16:9 aspect ratio.
+	SDL_SetWindowAspectRatio(Mode::window, 16.0f / 9.0f, 16.0f / 9.0f);
 
 	//Create OpenGL context:
 	SDL_GLContext context = SDL_GL_CreateContext(Mode::window);
