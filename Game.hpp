@@ -72,6 +72,7 @@ struct Player {
 	bool holding = false;
 	bool anchored = false;
 	uint8_t jets_left = 0; //set on spawn
+	bool jet_used = false;
 	float jet_recharge = 0.0f; //server only: seconds charged toward the next jet
 	float held_rotation = 0.0f; //server only: held object's rotation relative to the player's, fixed at the grab
 	bool can_grab = false; //something is in grab range right now (drives the grab prompt)
@@ -153,6 +154,9 @@ struct Game {
 	//constants:
 	//the update rate on the server:
 	inline static constexpr float Tick = 1.0f / 30.0f;
+
+	// global tick count
+	uint32_t tick = 0;
 
 	//Menu bounds stay small; solo and multiplayer share the larger arena.
 	inline static constexpr glm::vec2 MenuMin = glm::vec2(-1.6f, -1.0f);

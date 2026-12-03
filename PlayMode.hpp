@@ -7,6 +7,7 @@
 #include "Sounds.hpp"
 
 #include <map>
+#include <unordered_map>
 
 #include <glm/glm.hpp>
 
@@ -148,6 +149,20 @@ struct PlayMode : Mode {
 
 	int last_hits = 0; // previous number of hits for player body
 	Game::MatchState last_match_state = Game::MatchState::Waiting;
+
+	// local snapshot interpolation
+	struct Pose { glm::vec2 position; float rotation; };
+	struct Snapshot
+	{
+		uint32_t tick;
+		std::unordered_map< uint32_t, Pose > players;	// player id as key
+		std::vector< Pose > objects;					// objects whose order is constant
+	};
+	std::deque< Snapshot > snapshots;
+	float render_tick = 0.0f;
+	void save_snapshot();
+	void restore_snapshot(Snapshot const &ss);
+	void interpolate_snapshots();
 };
 
 struct MenuMode : PlayMode

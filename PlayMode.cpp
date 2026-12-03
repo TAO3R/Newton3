@@ -224,6 +224,70 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 	return false;
 }
 
+void PlayMode::save_snapshot()
+{
+	PlayMode::Snapshot ss;
+
+	ss.tick = game.tick;
+	
+	// player states by id
+	for (Player const &p : game.players)
+	{
+		ss.players[p.id] = PlayMode::Pose(p.position, p.rotation);
+	}
+
+	// object states
+	for (Object const &o : game.objects)
+	{
+		ss.objects.emplace_back(o.position, o.rotation);
+	}
+
+	snapshots.push_back(ss);
+}
+
+// write a snapshot's exact poses back into the game (undoes the interpolated poses before simulating)
+void PlayMode::restore_snapshot(Snapshot const &ss)
+{
+	for (Player &p : game.players)
+	{
+		auto f = ss.players.find(p.id);
+		if (f != ss.players.end()) { p.position = f->second.position; p.rotation = f->second.rotation; }
+	}
+	auto o = game.objects.begin();
+	for (size_t i = 0; i < ss.objects.size() && o != game.objects.end(); i++, o++)
+	{
+		o->position = ss.objects[i].position;
+		o->rotation = ss.objects[i].rotation;
+	}
+}
+
+// write poses at render_tick, blended between the two snapshots around it, into the game for drawing
+void PlayMode::interpolate_snapshots()
+{
+	if (snapshots.size() < 2) return;
+
+	// drop snapshots fully passed so that a <= render_tick < b
+	while (snapshots.size() > 2 && float(snapshots[1].tick) <= render_tick) { snapshots.pop_front(); }
+	Snapshot const &a = snapshots[0], &b = snapshots[1];
+
+	float t = glm::clamp((render_tick - float(a.tick)) / float(b.tick - a.tick), 0.0f, 1.0f);
+	auto blend = [t](Pose const &pa, Pose const &pb, glm::vec2 &pos, float &rot)
+	{
+		pos = glm::mix(pa.position, pb.position, t);
+		rot = pa.rotation + std::remainder(pb.rotation - pa.rotation, 2.0f  * float(M_PI)) * t;
+	};
+	for (Player &p : game.players)
+	{
+		auto const &fa = a.players.find(p.id), &fb = b.players.find(p.id);
+		if (fa != a.players.end() && fb != b.players.end()) { blend(fa->second, fb->second, p.position, p.rotation); }
+	}
+	auto o = game.objects.begin();
+	for (size_t i = 0; i < a.objects.size() && i < b.objects.size() && o != game.objects.end(); i++, o++)
+	{
+		blend(a.objects[i], b.objects[i], o->position, o->rotation);
+	}
+}
+
 void PlayMode::update(float elapsed) {
 	bool first_state = game.players.empty();
 
@@ -253,7 +317,11 @@ void PlayMode::update(float elapsed) {
 				try {
 					do {
 						handled_message = false;
-						if (game.recv_state_message(c)) handled_message = true;
+						if (game.recv_state_message(c))
+						{
+							handled_message = true;
+							save_snapshot();
+						}
 					} while (handled_message);
 				} catch (std::exception const &e) {
 					std::cerr << "[" << c->socket << "] malformed message from server: " << e.what() << std::endl;
@@ -263,6 +331,17 @@ void PlayMode::update(float elapsed) {
 			}
 		}, 0.0);
 
+		// render tick & interpolation
+		if (!snapshots.empty())
+		{
+			const float Delay = 2.0f;	// assuming 2 ticks behind, about 67ms at 30Hz
+			render_tick += elapsed / Game::Tick;
+			float target = float(snapshots.back().tick) - Delay;
+			if (std::abs(render_tick - target) > 10.0f) { render_tick = target; }	// align with the latest snapshot if lantency is too high
+			else { render_tick += (target - render_tick) * 0.05f; }					// correct the delay gradually
+			interpolate_snapshots();
+		}
+		
 		//grab prompt over the local player (the server sends it first):
 		if (game.players.empty()) {
 			set_grab_prompt(glm::vec2(0.0f), false);
@@ -280,8 +359,12 @@ void PlayMode::update(float elapsed) {
 			game.start_round();
 			// game.camera.position = game.players.front().position;
 			// game.camera.rotation = game.players.front().rotation;
+			save_snapshot();
 		}
-		
+
+		// last frame drew interpolated poses; simulate from the true state of the latest tick
+		if (!snapshots.empty()) { restore_snapshot(snapshots.back()); }
+
 		Player &local = game.players.front();
 		auto feed = [](Button &to, Button &from) { to.downs += from.downs; to.pressed = from.pressed; from.downs = 0; };
 		feed(local.controls.jet, controls.jet);
@@ -296,7 +379,12 @@ void PlayMode::update(float elapsed) {
 		{
 			game.update(Game::Tick);
 			tick_acc -= Game::Tick;
+			save_snapshot();
 		}
+
+		// draw between the last two ticks, by the time left over in the accumulator
+		render_tick = float(game.tick) - 1.0f + tick_acc / Game::Tick;
+		interpolate_snapshots();
 		set_grab_prompt(local.position, local.can_grab);
 	}
 
@@ -336,6 +424,16 @@ void PlayMode::update(float elapsed) {
 			}
 		}
 		last_match_state = game.match_state;
+	}
+
+	{	// play jet sound
+		if (!game.players.empty())
+		{
+			if (game.players.front().jet_used)
+			{
+				Sound::play(*jet_sample, 0.4f, 0.0f);
+			}
+		}
 	}
 	
 }	// end of update
