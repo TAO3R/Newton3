@@ -155,6 +155,9 @@ struct Game {
 	//the update rate on the server:
 	inline static constexpr float Tick = 1.0f / 30.0f;
 
+	// global tick count
+	uint32_t tick = 0;
+
 	//Menu bounds stay small; solo and multiplayer share the larger arena.
 	inline static constexpr glm::vec2 MenuMin = glm::vec2(-1.6f, -1.0f);
 	inline static constexpr glm::vec2 MenuMax = glm::vec2( 1.6f,  1.0f);

@@ -239,6 +239,9 @@ void Game::on_grab_range_exit(Player &player, Object &object) {
 }
 
 void Game::update(float elapsed) {
+	// tick increment
+	tick++;
+	
 	{	// restart
 		bool can_restart = level != Game::Level::Arena || players.size() == 2;
 		for (auto const &player : players)
@@ -442,6 +445,8 @@ void Game::send_state_message(Connection *connection_, Player *connection_player
 		connection.send(player.pp.hits);
 	};
 
+	connection.send(tick);
+
 	connection.send(match_state);
 	connection.send(time_left);
 	connection.send(winner);
@@ -498,6 +503,8 @@ bool Game::recv_state_message(Connection *connection_) {
 		std::memcpy(val, &recv_buffer[4 + at], sizeof(*val));
 		at += sizeof(*val);
 	};
+
+	read(&tick);
 
 	read(&match_state);
 	read(&time_left);
